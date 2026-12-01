@@ -2,7 +2,7 @@ name: Deploy
 
 on:
   push:
-    branches: [test]
+    branches: [main]
 
 concurrency:
   group: deploy-${{ github.repository }}
@@ -12,8 +12,9 @@ permissions:
   contents: read
   packages: write
 
+# Muss mit container_name in docker-compose.yml übereinstimmen.
 env:
-  APP_NAME: controlling_next
+  APP_NAME: controlling
 
 jobs:
   # Baut das Image auf dem (leistungsfähigen) GitHub-Hosted-Runner und pusht es nach GHCR.
@@ -60,6 +61,14 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Datenbank-Setup-Image bauen und nach GHCR pushen
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: database
+          push: true
+          tags: ${{ steps.vars.outputs.image }}:database-${{ github.sha }}
+          cache-from: type=gha
   deploy:
     needs: build
     runs-on: self-hosted
@@ -150,6 +159,15 @@ jobs:
         working-directory: ${{ env.APP_DIR }}
         run: |
           docker compose pull
+
+      - name: Berechtigungstabellen einrichten
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        shell: bash
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          set -e
+          docker run --rm --env DATABASE_URL "$IMAGE:database-$IMAGE_TAG"
 
       - name: Alten Container stoppen
         shell: bash

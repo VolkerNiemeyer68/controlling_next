@@ -6,16 +6,21 @@
     "dev": "next dev --port 3222",
     "build": "next build",
     "start": "next start --port 3222",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:view": "prisma db execute --file prisma/views/v_provisionsabrechnung.sql",
+    "db:permissions": "prisma db execute --file prisma/permissions.sql"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^9.5.0",
     "@mui/material": "^9.5.0",
+    "@mui/x-date-pickers": "^9.18.0",
     "@prisma/adapter-mariadb": "^7.10.0",
     "@prisma/client": "^7.10.0",
     "dotenv": "^17.4.2",
+    "exceljs": "^4.4.0",
+    "material-react-table": "^3.2.1",
     "next": "16.3.4",
     "next-auth": "^5.0.0-beta.32",
     "prisma": "^7.10.0",

@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@/auth";
+import { getCurrentUserGroups } from "@/actions/users/get-current-user-groups";
 import type { EntraGroup } from "@/lib/microsoft-graph/get-user-groups";
 
 export type CurrentUser = {
@@ -21,6 +22,6 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     entraObjectId: session.user.entraObjectId,
     fullName: session.user.name ?? "",
     email: session.user.email ?? null,
-    groups: session.user.groups ?? [],
+    groups: await getCurrentUserGroups(session.user.entraObjectId),
   };
 }

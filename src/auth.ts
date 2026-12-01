@@ -3,8 +3,6 @@ import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
 import type { MicrosoftEntraIDProfile } from "next-auth/providers/microsoft-entra-id";
 
 import { syncUser } from "@/actions/users/sync-user";
-import { getUserGroups } from "@/lib/microsoft-graph/get-user-groups";
-import type { EntraGroup } from "@/lib/microsoft-graph/get-user-groups";
 
 // Bewusst nur Standard-Scopes: Gruppen werden serverseitig per App-only Zugriff aus
 // Microsoft Graph geladen, damit der Benutzer beim Login keine Zustimmung erteilen muss.
@@ -17,16 +15,6 @@ const AUTH_COOKIE_OPTIONS = {
   path: "/",
 } as const;
 const AUTH_LOGIN_COOKIE_MAX_AGE = 15 * 60;
-
-async function loadUserGroups(entraObjectId: string): Promise<EntraGroup[]> {
-  try {
-    return await getUserGroups(entraObjectId);
-  } catch (error) {
-    // Der Login soll auch dann funktionieren, wenn Graph gerade nicht erreichbar ist.
-    console.error("Gruppen konnten nicht aus Microsoft Graph geladen werden.", error);
-    return [];
-  }
-}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   useSecureCookies: true,
@@ -75,12 +63,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
   callbacks: {
     async jwt({ token, account, profile: rawProfile }) {
-      // Benutzerdaten und Gruppen nur beim initialen Login laden, nicht bei jedem Request.
+      // Benutzerdaten nur beim initialen Login synchronisieren, nicht bei jedem Request.
       if (account && rawProfile) {
         const profile = rawProfile as unknown as MicrosoftEntraIDProfile;
 
         token.entraObjectId = profile.oid;
-        token.groups = await loadUserGroups(profile.oid);
 
         await syncUser({
           entraObjectId: profile.oid,
@@ -94,7 +81,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       if (token.entraObjectId) {
         session.user.entraObjectId = token.entraObjectId;
-        session.user.groups = token.groups ?? [];
       }
 
       return session;

@@ -1,9 +1,9 @@
-name: controlling_next
+name: controlling
 
 services:
   app:
-    image: ${IMAGE:-controlling_next}:${IMAGE_TAG:-latest}
-    container_name: controlling_next
+    image: ${IMAGE:-controlling}:${IMAGE_TAG:-latest}
+    container_name: controlling
     restart: unless-stopped
 
     env_file:
@@ -11,10 +11,12 @@ services:
 
     environment:
       NODE_ENV: production
-      PORT: "3222"
+      PORT: "3379"
+      # Auth.js lehnt Requests außerhalb von Vercel sonst als "UntrustedHost" ab.
+      AUTH_TRUST_HOST: "true"
 
     ports:
-      - "3222:3222"
+      - "3379:3379"
     init: true
 
     logging:

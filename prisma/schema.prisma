@@ -18,3 +18,25 @@ model User {
 
   @@map("users")
 }
+
+// Berechtigungen je Entra-Gruppe. Gruppennamen kommen aus Microsoft Graph und werden nicht gespeichert.
+model Permission {
+  entraGroupId String               @id @db.VarChar(36)
+  functions    PermissionFunction[]
+
+  @@map("permissions")
+}
+
+model PermissionFunction {
+  entraGroupId String       @db.VarChar(36)
+  module       AccessModule
+  permission   Permission   @relation(fields: [entraGroupId], references: [entraGroupId], onDelete: Cascade)
+
+  @@id([entraGroupId, module])
+  @@map("permission_functions")
+}
+
+enum AccessModule {
+  PROVISIONEN
+  ADMINISTRATION
+}
