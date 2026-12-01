@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// Benutzer werden beim Login über Microsoft Entra ID synchronisiert (Upsert).
+model User {
+  id             Int      @id @default(autoincrement())
+  entraObjectId  String   @unique
+  fullName       String
+  email          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("users")
+}
