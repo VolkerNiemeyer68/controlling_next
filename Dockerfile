@@ -11,8 +11,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl \
   && rm -rf /var/lib/apt/lists/*
 
 COPY package.json package-lock.json ./
-# postinstall (prisma generate) needs the schema file to be present already
-COPY prisma ./prisma
 RUN npm ci --legacy-peer-deps
 
 # -----------------------------------------------------------------------------
@@ -30,14 +28,15 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV DATABASE_URL=mysql://build:build@127.0.0.1:3306/build
 
-RUN mkdir -p public && npx prisma generate && npm run build
+RUN npx prisma generate && npm run build
 
 # -----------------------------------------------------------------------------
-# 3. Database setup (Berechtigungstabellen)
+# 3. Database setup
 # -----------------------------------------------------------------------------
 FROM deps AS database
 WORKDIR /app
 COPY prisma.config.ts ./
+COPY prisma ./prisma
 CMD ["npx", "--no-install", "prisma", "db", "execute", "--file", "prisma/permissions.sql"]
 
 # -----------------------------------------------------------------------------
@@ -56,8 +55,7 @@ ENV PORT=3379
 # outside the container.
 ENV HOSTNAME=0.0.0.0
 
-RUN groupadd --system app && useradd --system --gid app app \
-  && mkdir -p /app/logs && chown app:app /app/logs
+RUN groupadd --system app && useradd --system --gid app app
 
 # The standalone bundle carries its own minimal node_modules and server.js.
 COPY --from=build --chown=app:app /app/.next/standalone ./

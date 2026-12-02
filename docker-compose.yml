@@ -1,9 +1,9 @@
-name: controlling
+name: controlling_next
 
 services:
   app:
-    image: ${IMAGE:-controlling}:${IMAGE_TAG:-latest}
-    container_name: controlling
+    image: ${IMAGE:-controlling_next}:${IMAGE_TAG:-latest}
+    container_name: controlling_next
     restart: unless-stopped
 
     env_file:
@@ -24,7 +24,7 @@ services:
       options:
         max-size: "10m"
         max-file: "5"
-
+        
 networks:
   default:
     external: true
